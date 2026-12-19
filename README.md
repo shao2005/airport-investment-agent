@@ -7,10 +7,11 @@ A chat agent that helps airport investment analysts find US airports where termi
 ## Documents
 - [Spec](docs/SPEC.md): problem, user, definitions, scope, open questions.
 - [Decision log](docs/DECISIONS.md): every design decision and why.
+- [Data sources](docs/DATA.md): which public data feeds each metric, and why.
 
 ## Plan
-1. Spec ← current
-2. Data sources
+1. Spec
+2. Data sources ← current
 3. Scoring design
 4. Architecture
 5. Build: data loaders, scoring + tests, agent tools, chat UI, voice (bonus)

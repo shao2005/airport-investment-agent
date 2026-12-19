@@ -1,6 +1,6 @@
 # Data sources
 
-Status: **draft, waiting for Shai's decision** (see D-007 and D-008 in [DECISIONS.md](DECISIONS.md)).
+Status: **decided** (Hybrid, D-007 and D-008 in [DECISIONS.md](DECISIONS.md)).
 
 This page maps every metric in the spec to the public data that can feed it, says what each source gives for free, and compares a live API with a cached snapshot. Sources were checked on 2026-12-19 (release pages, catalog entries, API docs). Items still marked **to verify** are checked when the loaders are built.
 
