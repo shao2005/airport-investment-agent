@@ -100,11 +100,10 @@ Every answer must:
 
 ## 9. Open questions for the examiners
 
-1. Must the data come from live APIs, or are public datasets (for example BTS and FAA downloads) acceptable?
+1. Is it OK to combine live public APIs (for example the FAA NAS Status API for delays and the data.transportation.gov Socrata API) with public downloadable datasets cached in the repo (for example the BTS T-100 Segment and FAA passenger boardings files)? The official passenger and route counts are published only as downloads.
 2. Is there an expected LLM provider or language? Will you run it with your own API key, or should it work without one?
 3. Is running locally enough, or do you expect a hosted demo?
 4. For "long haul flights out of Anchorage", do you mean passenger flights only, or cargo too?
-5. When does the 24 hours start?
 
 ## 10. Success criteria
 
