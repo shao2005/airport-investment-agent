@@ -104,7 +104,6 @@ Every answer must:
 2. Is there an expected LLM provider or language? Will you run it with your own API key, or should it work without one?
 3. Is running locally enough, or do you expect a hosted demo?
 4. For "long haul flights out of Anchorage", do you mean passenger flights only, or cargo too?
-5. When does the 24 hours start?
 
 ## 10. Success criteria
 
