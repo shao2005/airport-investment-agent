@@ -2,7 +2,7 @@
 
 Status: **decided** (Hybrid, D-007 and D-008 in [DECISIONS.md](DECISIONS.md)).
 
-This page maps every metric in the spec to the public data that can feed it, says what each source gives for free, and compares a live API with a cached snapshot. Sources were checked on 2026-12-19 (release pages, catalog entries, API docs). Items still marked **to verify** are checked when the loaders are built.
+This page maps every metric in the spec to the public data that can feed it, says what each source gives for free, and compares a live API with a cached snapshot. Sources were checked on 2026-12-19 (release pages, catalog entries, API docs). The real files were downloaded and checked on 2026-12-23 (section 6).
 
 ## 1. What each metric needs
 
@@ -24,7 +24,7 @@ One dataset, **T-100 Segment**, feeds four of the five metrics. That keeps the n
 |---|---|---|---|---|
 | **BTS T-100 Segment** (TranStats) | Monthly, per carrier, per origin-destination segment: departures scheduled and performed, seats, passengers, freight, mail, distance, aircraft type, service class (F/G passenger-or-cargo scheduled, L/P non-scheduled). "All Carriers" tables include foreign airlines on flights touching the US. | File download (web form, CSV in a zip). No REST API. | Domestic through 9/2026 (released 12/10/2026). International lags 3 months. | None |
 | **BTS On-Time Reporting Carrier** (TranStats) | Every domestic flight of the large US carriers: scheduled and actual times, departure delay, taxi-out, cancellations, delay causes. | Monthly zip files at a fixed URL (PREZIP), so a script can fetch them with a plain GET. No REST API. About 7M flights a year. | Through 10/2026 (released 12/15/2026). | None |
-| **BTS AFF summaries** on data.bts.gov (Socrata) | Pre-aggregated T-100: passengers, seats, freight, mail by origin airport, by carrier, by month. | **Real REST API** (Socrata SODA, JSON/CSV, SQL-like filters). | Updated 11/18/2026. Exact columns and years **to verify**. | None (optional app token for higher limits) |
+| **BTS AFF summaries** on data.bts.gov (Socrata) | Pre-aggregated T-100: passengers, seats, freight, mail by origin airport, by carrier, by month. | **Real REST API** (Socrata SODA, JSON/CSV, SQL-like filters). | Updated 11/18/2026. By airport and month; 2023 to August 2026 checked. | None (optional app token for higher limits) |
 | **OurAirports** | All airports (codes, name, state, lat/lon, type) and all runways (length, surface, closed flag). | CSV files on GitHub Pages, plain GET. | Updated nightly. | None. Public domain. |
 | **FAA CY enplanements** | Official yearly boardings per US airport, used for FAA airport rankings. CY2025 final is published. | PDF and Excel files. | CY2025 out. | None |
 | **FAA ASPM / OPSNET** | Official taxi times, delays, airport operations counts, airport capacity rates. | Web reports. ASPM detail needs an approved account; OPSNET counts are web forms. | Near real time | ASPM: account |
@@ -80,7 +80,28 @@ Choices worth knowing:
 - **Average delay is kept in two versions:** early departures counted as negative minutes, or as zero. Scoring still has to pick one.
 - **The airline is dropped from `routes`** to keep the table small. "Which airline drives this" can't be answered from the snapshot.
 
-## 6. Sources (checked 2026-12-19)
+## 6. Checked against the real files (2026-12-23)
+
+The committed snapshot covers 396 airports with 10,000+ scheduled passengers in 2025, and 7.0 million On-Time flights.
+
+| Check | Result |
+|---|---|
+| T-100 totals vs BTS's own API (data.bts.gov, `r495-tyji`), 2025 | Passengers and departures match for all 411 airports with 10,000+ passengers in any service class. |
+| Scheduled passengers vs FAA CY2025 enplanements | The 30 largest airports are within about 1%. Median gap across all matched airports: 0.7%. |
+| T-100 distance | Varies by at most 9 miles for the same route, and no route crosses the 3,000 mile line because of it. |
+
+**Where T-100 and the FAA disagree:**
+- **Some airports with much charter, commuter or military traffic** are lower here, because Size counts scheduled service (class F) only. Harlingen is 17% lower, Gulfport 23%.
+- **Several Alaska airports on multi-stop routes** are higher (Juneau 20%, Ketchikan 56%). The likely reason: T-100 Segment counts everyone on board at each departure, including passengers who stay on the plane, while the FAA counts boardings.
+
+**Limits found in the data:**
+- **Renamed airports.** BTS still uses PBI (West Palm Beach) and JRV (Ceiba, Puerto Rico); OurAirports has moved to DJT and NRR. `transform.py` maps them back to the BTS code.
+- **Four small airports have no open paved runway of 4,000+ ft** (BID, CPX, FRD, LKE). They have 0 open runways, so flights per runway has to be treated as missing.
+- **Runways with no surface recorded are not counted.** This affects one runway each at Williston (XWA) and Saipan (SPN).
+- **DCA's state is DC** in OurAirports, but the FAA and BTS file it under Virginia.
+- **The 3,000 mile line matters for Anchorage.** Chicago, its busiest route over 2,500 miles, is 2,846 miles away. The long haul share of all flights is 31% at 3,000 miles, 41% at 2,800 and 23% at 3,200.
+
+## 7. Sources (checked 2026-12-19)
 - BTS release schedule: https://www.transtats.bts.gov/releaseinfo.asp
 - BTS T-100 tables: https://www.transtats.bts.gov/Tables.asp?QO_VQ=EED and database info https://transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EEE
 - BTS On-Time release (Oct 2026 data): https://www.bts.gov/newsroom/airline-service-quality-performance-data-october-2026

@@ -14,7 +14,13 @@ from airport_agent.data.sources import SourceError, match_t100_fields
 # OurAirports lists US territories as their own countries.
 US_COUNTRIES = ("US", "PR", "VI", "GU", "AS", "MP")
 MIN_RUNWAY_FT = 4000
-PAVED_PREFIXES = ("ASP", "CON", "BIT", "PEM", "PAVED")
+# "PER" is OurAirports' code for a permanent surface (Cedar Rapids uses it for its jet runways).
+PAVED_PREFIXES = ("ASP", "CON", "BIT", "PEM", "PER", "PAVED")
+# Airports BTS still files under a code OurAirports has dropped: OurAirports ident -> BTS code.
+BTS_CODES = {
+    "KPBI": "PBI",  # West Palm Beach, now DJT
+    "TJRV": "JRV",  # Ceiba, Puerto Rico, now NRR
+}
 AIRPORT_SIZE_ORDER = ["large_airport", "medium_airport", "small_airport", "seaplane_base", "heliport"]
 
 ROUTE_KEYS = ["year", "origin", "dest", "service_class"]
@@ -105,7 +111,7 @@ def build_airports(airports_csv: Path, runways_csv: Path) -> pd.DataFrame:
     a["open_runways"] = a["ident"].map(runways).astype("Int16")
 
     # BTS uses the IATA code, or the FAA code where there is none. IATA wins a clash.
-    a["code"] = a["iata_code"].fillna(a["local_code"])
+    a["code"] = a["ident"].map(BTS_CODES).fillna(a["iata_code"]).fillna(a["local_code"])
     a["_no_iata"] = a["iata_code"].isna()
     a["_size"] = a["type"].map(AIRPORT_SIZE_ORDER.index)
     a = a.dropna(subset=["code"]).sort_values(["code", "_no_iata", "_size"]).drop_duplicates("code")
