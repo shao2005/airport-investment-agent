@@ -11,6 +11,15 @@ A chat agent that helps airport investment analysts find US airports where termi
 - [Scoring](docs/SCORING.md): KPIs, formulas, weights and missing-data rules for the expansion score and each metric.
 - [Architecture](docs/ARCHITECTURE.md): agent loop, tools, LLM, chat UI and voice, and where AI is used.
 
+## Data snapshot
+Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```
+uv sync
+uv run pytest               # loader tests, no network needed
+uv run airport-fetch-data   # download the public files and rebuild data/
+```
+
 ## Plan
 1. Spec
 2. Data sources
