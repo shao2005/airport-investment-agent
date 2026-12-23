@@ -60,7 +60,27 @@ One dataset, **T-100 Segment**, feeds four of the five metrics. That keeps the n
 
 **Analysis period: calendar year 2025**, with 2024 for growth. It's the last year that is complete in every source.
 
-## 5. Sources (checked 2026-12-19)
+## 5. How the snapshot is built
+
+`uv run airport-fetch-data` runs three steps. Raw files stay in `data/raw/` (not committed).
+
+1. **Download** (`sources.py`). OurAirports and On-Time are plain file downloads. T-100 has no file URL, so the script loads the TranStats form and submits it. A file already in `data/raw/` is not downloaded again, so if the form changes, a manual download saved as `t100_segment_2025.zip` works too.
+2. **Shrink** (`transform.py`) to three tables:
+
+| Table | One row per | Holds |
+|---|---|---|
+| `routes` | year, origin, destination, service class | departures, seats, passengers, freight, distance, countries. Includes flights into the US, because flights per runway needs arrivals. |
+| `ontime` | origin airport (analysis year) | flights scheduled, cancelled and departed; count delayed 15+ min; total delay and taxi-out minutes |
+| `airports` | US airport, territories included | name, city, state, location, open runways |
+
+3. **Check** (`checks.py`). Missing months, negative numbers, or one of the airports in the assignment's questions missing: nothing is saved. Smaller issues, such as an airport without a runway match, are saved as warnings in `manifest.json`.
+
+Choices worth knowing:
+- **Tables hold sums and counts, not averages.** The scoring code computes every ratio, so each formula lives in one place.
+- **Average delay is kept in two versions:** early departures counted as negative minutes, or as zero. Scoring still has to pick one.
+- **The airline is dropped from `routes`** to keep the table small. "Which airline drives this" can't be answered from the snapshot.
+
+## 6. Sources (checked 2026-12-19)
 - BTS release schedule: https://www.transtats.bts.gov/releaseinfo.asp
 - BTS T-100 tables: https://www.transtats.bts.gov/Tables.asp?QO_VQ=EED and database info https://transtats.bts.gov/DatabaseInfo.asp?QO_VQ=EEE
 - BTS On-Time release (Oct 2026 data): https://www.bts.gov/newsroom/airline-service-quality-performance-data-october-2026

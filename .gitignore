@@ -5,3 +5,6 @@ venv/
 .env
 .DS_Store
 .pytest_cache/
+
+# Raw downloads (hundreds of MB); only the small Parquet tables are committed
+data/raw/
