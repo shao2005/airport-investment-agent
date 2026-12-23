@@ -5,7 +5,7 @@ A chat agent that helps airport investment analysts find US airports where termi
 > Work in progress. This repo is built step by step, and the history is part of the deliverable.
 
 ## Documents
-- [Spec](docs/SPEC.md): problem, user, definitions, scope, open questions.
+- [Spec](docs/SPEC.md): problem, user, definitions, scope, examiner answers.
 - [Decision log](docs/DECISIONS.md): every design decision and why.
 - [Data sources](docs/DATA.md): which public data feeds each metric, and why.
 - [Scoring](docs/SCORING.md): KPIs, formulas, weights and missing-data rules for the expansion score and each metric.
@@ -19,3 +19,4 @@ A chat agent that helps airport investment analysts find US airports where termi
 5. Build: data loaders, scoring + tests, agent tools, chat UI, voice (bonus) ← next
 6. Evaluation
 7. Design doc and delivery
+8. Optional: hosted demo, so reviewers can try it from a link

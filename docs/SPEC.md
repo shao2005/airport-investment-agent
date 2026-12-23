@@ -1,6 +1,6 @@
 # Spec: Airport Investment Intelligence Agent
 
-Status: **v1.0**. Design choices marked **[DECIDED]** are logged in [DECISIONS.md](DECISIONS.md); items marked **[ASK]** go to the examiners before I assume anything.
+Status: **v1.1** (examiner answers added 2026-12-23). Design choices marked **[DECIDED]** are logged in [DECISIONS.md](DECISIONS.md); the examiners' answers are in section 9.
 
 ## 1. Problem
 
@@ -40,7 +40,7 @@ How close the airport runs to its limit.
 - **A. Distance threshold** on great-circle distance, for example over 3,000 miles. Simple and deterministic.
 - **B. Flight time threshold**, for example over 6 hours. Closer to how airlines talk, but needs schedule times.
 - **Also decide:** do we count by flights, seats or passengers? And do cargo flights count? This matters a lot for Anchorage, which is one of the busiest cargo airports in the world, so most of its long haul flights are freighters to Asia.
-- **Chosen: A, counted by departing flights, passenger and cargo shown separately**, with the threshold stated in every answer. **[ASK]** whether they mean passenger flights only.
+- **Chosen: A, counted by departing flights. The headline is the share of all flights, with the passenger and cargo split right below it**, with the threshold stated in every answer. The examiners left passenger vs cargo to us (section 9).
 
 ### 4.3 Unmet demand **[DECIDED: D-005]**
 There is no public number for demand that was not served, so this is always an estimate from proxies:
@@ -84,6 +84,7 @@ Every answer must:
 - A deterministic scoring module with unit tests.
 - An LLM that picks tools, calls them, and explains the results.
 - A simple chat UI. Voice only if time is left.
+- Optional, last: a hosted demo of the same app, so a reviewer can try it from a link (D-021). It needs a usage limit, because a public link spends our API key.
 
 **Non-goals**
 - Financial modelling (ROI, cost of construction, financing).
@@ -91,19 +92,24 @@ Every answer must:
 - Non-US airports, except as destinations for route data.
 - Production hardening (auth, scaling, monitoring).
 
-## 8. Assumptions (until the examiners answer)
+## 8. Assumptions
 
-- Public data may come from downloadable datasets, cached in the repo, not only from live APIs. **[ASK]**
-- I can pick the LLM provider and supply my own API key. **[ASK]**
-- Running locally from the README is enough, no deployment. **[ASK]**
+- Public data may come from downloadable datasets, cached in the repo, not only from live APIs. Confirmed by the examiners.
+- I can pick the LLM provider, as long as I explain why. Confirmed by the examiners; the reasoning is in [ARCHITECTURE.md](ARCHITECTURE.md) B.
+- Whoever runs the agent locally supplies their own API key. The examiners did not answer this part, so it is still an assumption.
+- Running locally from the README is enough, no deployment. Confirmed by the examiners, who added that a hosted version is easier to test.
 - The most recent full year of data is the analysis period.
 
-## 9. Open questions for the examiners
+## 9. Questions to the examiners, answered 2026-12-23
 
 1. Is it OK to combine live public APIs (for example the FAA NAS Status API for delays and the data.transportation.gov Socrata API) with public downloadable datasets cached in the repo (for example the BTS T-100 Segment and FAA passenger boardings files)? The official passenger and route counts are published only as downloads.
+   - **Answer:** Yes.
 2. Is there an expected LLM provider or language? Will you run it with your own API key, or should it work without one?
+   - **Answer:** No, you should explain why you choose it. (The API key part was not answered.)
 3. Is running locally enough, or do you expect a hosted demo?
+   - **Answer:** Enough, but easier to test. (Read as: local is enough, hosted is easier to test.)
 4. For "long haul flights out of Anchorage", do you mean passenger flights only, or cargo too?
+   - **Answer:** It's your decision. (See D-004.)
 
 ## 10. Success criteria
 

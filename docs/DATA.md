@@ -53,10 +53,10 @@ One dataset, **T-100 Segment**, feeds four of the five metrics. That keeps the n
 | Data quality | Best: the full T-100 and On-Time data. | Weak: no API gives route distance + seats + delays together. | Best for analysis, plus live context. |
 | Deterministic | Yes, same answer every run. | No, numbers move. | Core yes; live parts are labelled as live. |
 | Reviewer can run it | Yes, offline, under 10 minutes. | Depends on uptime and limits. | Yes; live tools fail gracefully. |
-| Meets "use public APIs" | Only if downloads count (open question 1 to the examiners). | Yes, literally. | Yes, and the core doesn't depend on it. |
+| Meets "use public APIs" | Yes, the examiners confirmed downloads are fine. | Yes, literally. | Yes, and the core doesn't depend on it. |
 | Effort | Medium (one fetch script). | High, and still missing metrics. | Medium plus a little. |
 
-**Recommendation: C, Hybrid.** Core analysis on a committed snapshot of T-100 Segment (All Carriers), On-Time, OurAirports, built by a script anyone can re-run; plus a live Socrata (data.bts.gov) tool so the agent really calls a public API. If the examiners answer that downloads are fine, nothing changes. If they say live only, the Socrata tool already covers airport-level size, seats and load factor.
+**Recommendation: C, Hybrid.** Core analysis on a committed snapshot of T-100 Segment (All Carriers), On-Time, OurAirports, built by a script anyone can re-run; plus a live Socrata (data.bts.gov) tool so the agent really calls a public API. The examiners confirmed on 2026-12-23 that combining live APIs with cached downloads is fine.
 
 **Analysis period: calendar year 2025**, with 2024 for growth. It's the last year that is complete in every source.
 

@@ -48,9 +48,16 @@ Rule for the LLM: **it never computes or invents a number.** Every number in an 
 | | ★ B1. Claude Opus 5.5 | B2. Claude Sonnet 5.5 | B3. Claude Haiku 5.5 | B4. OpenAI or other |
 |---|---|---|---|---|
 | Price (input / output per 1M tokens) | $4 / $20 | $2 / $10 | $0.10 / $0.50 | n/a |
-| Fit | Strongest at choosing the right tools and sticking to the data. | Very good, faster. | Cheap, weaker at multi-step reasoning and caveats. | Fine, but I know Claude's tool use best and the API key question is open. |
+| Fit | Strongest at choosing the right tools and sticking to the data. | Very good, faster. | Cheap, weaker at multi-step reasoning and caveats. | Would also work, but I know Claude's tool use best. |
 
-**Why B1:** a typical question is around 10k to 20k tokens, so B1 costs about 5 to 10 cents per question, and the quality of tool choice and caveats matters more than that cost here. The model name is one setting in `.env` (`AGENT_MODEL`), so switching is one line. Examiner question 2 (provider, whose API key) is still open; if they name a provider, we switch.
+**Why B1:** a typical question is around 10k to 20k tokens, so B1 costs about 5 to 10 cents per question, and the quality of tool choice and caveats matters more than that cost here. The model name is one setting in `.env` (`AGENT_MODEL`), so switching is one line.
+
+**Why Claude and not another provider:** the examiners expect no specific provider, only a reason (2026-12-23).
+- **It fits the job.** The LLM here picks tools, fills in their arguments and explains the results. Claude's Messages API supports tool use and streaming directly, which is all the hand-written loop (D-015) needs, with no framework.
+- **I know it best.** In a build of about one day, familiar tool-use behaviour saves more time than comparing providers would.
+- **The choice carries little risk.** Every number comes from our own tested code (D-017), so the provider affects wording and tool choice, not the scores.
+
+**Limits of this reasoning:** I did not benchmark other providers. The eval (step 6) tests whether Claude picks the right tools and sticks to the data. Changing the Claude model is one line; changing provider means rewriting the LLM client and the loop's message format, but not the tools or the scoring.
 
 ## C. Tool shape **[DECIDED: D-017]**
 
