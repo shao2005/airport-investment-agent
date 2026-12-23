@@ -9,12 +9,13 @@ A chat agent that helps airport investment analysts find US airports where termi
 - [Decision log](docs/DECISIONS.md): every design decision and why.
 - [Data sources](docs/DATA.md): which public data feeds each metric, and why.
 - [Scoring](docs/SCORING.md): KPIs, formulas, weights and missing-data rules for the expansion score and each metric.
+- [Architecture](docs/ARCHITECTURE.md): agent loop, tools, LLM, chat UI and voice, and where AI is used.
 
 ## Plan
 1. Spec
-2. Data sources ← current
+2. Data sources
 3. Scoring design
 4. Architecture
-5. Build: data loaders, scoring + tests, agent tools, chat UI, voice (bonus)
+5. Build: data loaders, scoring + tests, agent tools, chat UI, voice (bonus) ← next
 6. Evaluation
 7. Design doc and delivery
