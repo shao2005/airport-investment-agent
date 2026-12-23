@@ -77,7 +77,7 @@ One dataset, **T-100 Segment**, feeds four of the five metrics. That keeps the n
 
 Choices worth knowing:
 - **Tables hold sums and counts, not averages.** The scoring code computes every ratio, so each formula lives in one place.
-- **Average delay is kept in two versions:** early departures counted as negative minutes, or as zero. Scoring still has to pick one.
+- **Average delay is kept in two versions:** early departures counted as negative minutes, or as zero. Scoring uses zero (D-022).
 - **The airline is dropped from `routes`** to keep the table small. "Which airline drives this" can't be answered from the snapshot.
 
 ## 6. Checked against the real files (2026-12-23)

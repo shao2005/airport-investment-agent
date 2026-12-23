@@ -1,6 +1,6 @@
 # Scoring design
 
-Status: **decided**. Each decision below lists the options considered, the recommendation, and what Shai chose (D-009 to D-014 in [DECISIONS.md](DECISIONS.md)).
+Status: **decided**. Each decision below lists the options considered, the recommendation, and what Shai chose (D-009 to D-014, D-022 and D-023 in [DECISIONS.md](DECISIONS.md)). The code is in `src/airport_agent/scoring/`.
 
 This page turns the definitions in [SPEC.md](SPEC.md) sections 4 and 5 into exact formulas. It covers the **expansion score** (Q1 and its follow-ups) and the three single metrics: **congestion** (Q2), **long haul share** (Q3) and **demand pressure** (Q4). Everything here is deterministic code: same data in, same numbers out. The LLM never computes a score; it only calls the scoring tools and explains their output.
 
@@ -23,12 +23,13 @@ Every KPI is computed per airport, for CY2025, from departing traffic unless sta
 Notes:
 - **Open runway** = OurAirports runway row (one row is one physical strip, both directions) that is not closed, paved, and at least 4,000 ft. Short and grass strips are GA only and would make busy airports look roomier than they are.
 - T-100 does not count general aviation or military flights, so flights per runway understates load at mixed-use airports. Stated as a limit.
+- **Average departure delay** counts a flight that leaves early as 0 minutes, so early flights don't hide real delays (D-022).
 - **Delays** combines two delay measures into one, so that delays, which also come from weather and airlines (D-003), carry no more weight than taxi-out or runway use.
 
 ## 2. Decisions
 
 ### D-009. Which airports get scored (the universe)
-- **A. Every airport with at least 10,000 departing passengers in 2025.** That is the FAA's line for a "primary" commercial airport (about 380 airports). Airports under the FAA's small hub size (0.05% of US passengers, about 500k) get a "low confidence" label, because one route opening or closing swings their numbers.
+- **A. Every airport with at least 10,000 departing passengers in 2025.** That is the FAA's line for a "primary" commercial airport (about 380 airports). Airports under the FAA's small hub size (0.05% of US passengers, about 500k) get a lower confidence label (exact rule in section 3, D-024), because one route opening or closing swings their numbers.
 - **B. Hubs only** (about 140 large, medium and small hubs). Cleaner numbers, but a New England question would silently drop places like Bangor or Lebanon.
 - **C. No threshold.** Includes airports with a handful of flights, where every percentage is noise.
 - **Chosen: [DECIDED: D-009] A.** Answers questions about any commercial airport, and the label carries the uncertainty instead of hiding the airport.
@@ -74,7 +75,7 @@ Some airports lack some KPIs: On-Time covers only the large US carriers, so a sm
 
 ### D-014. Showing how stable a rank is
 The 60/40 split is a judgement call, so a rank that only holds at exactly 60/40 should be flagged.
-- **A. Sensitivity check on every ranking.** Re-run the ranking at 50/50 and 70/30. If an airport's rank moves by more than 3 places, it gets a "rank sensitive to weights" note.
+- **A. Sensitivity check on every ranking.** Re-run the ranking at 50/50 and 70/30. If an airport's rank moves by more than 3 places, or by more than 5% of the list when that is more (20 places in a national ranking, D-025), it gets a "rank sensitive to weights" note.
 - **B. No check.** Simpler output.
 - **Chosen: [DECIDED: D-014] A.** Cheap to compute, and it is a concrete way to "state uncertainty", which the assignment asks for.
 
@@ -84,11 +85,13 @@ With the decisions above:
 
 ```
 score = Σ weight_k × percentile_k          (0 to 100, one decimal)
-percentile_k = percentile rank of KPI k among all scored US airports
+percentile_k = percentile rank of KPI k among all scored US airports that have it
+             = airports ranked below / (airports − 1) × 100; ties share the average rank
 ```
 
 - **Ranking:** filter to the airports in the question (for example CT, MA, ME, NH, RI, VT), sort by score. Ties go to the larger airport, then alphabetical by code, so the order is always the same.
-- **Confidence label:** *high* (all KPIs present, small hub or bigger), *medium* (one KPI missing or under 500k passengers), *low* (more than one KPI missing). Labels are shown next to every score.
+- **Growth from a small base:** an airport that had under 10,000 passengers in 2024 is scored as usual but marked, because its growth is mostly one new route (Carlsbad went from about 1,900 to 40,000). With no 2024 passengers at all, both growth KPIs are missing.
+- **Confidence label:** *high* (all KPIs present, small hub or bigger), *medium* (one KPI missing, or under 500k passengers with all KPIs present), *low* (more than one KPI missing, or under 500k passengers with any KPI missing) (D-024). Labels are shown next to every score.
 - **Explanation:** the tool returns each KPI's raw value, percentile and points, so the agent can say "BOS ranks first mainly on congestion (taxi-out in the top 10% nationally) and size".
 - **Follow-ups that change the score:** the analyst can set any weight, including 0 ("ignore delays" sets *delays* to 0). Weights are re-scaled to sum to 100, and the answer shows the weights used next to the default.
 
@@ -107,11 +110,13 @@ share = departures performed with distance > 3,000 miles / all departures perfor
 ```
 - From T-100 All Carriers, departing from the airport, CY2025. Distance is T-100's own `DISTANCE` field (great-circle statute miles between the two airports), so no distance code is needed.
 - Headline: the share across **all departing flights**, with passenger flights (service classes F and L) and cargo flights (G and P) shown separately right below (Shai's choice; the examiners left it to us, see D-004).
+- The line stays at 3,000 miles (D-023). The share is also computed at 2,800 and 3,200 miles, and if either differs by more than 5 percentage points the result is marked as sensitive to the line. Anchorage is: 31% at 3,000 miles, 41% at 2,800, 23% at 3,200.
 - Also shows the main long haul destinations, so the number can be checked by eye.
 
 ### Demand pressure and unmet demand (Q4, D-005)
 - The demand pressure sub-score (load factor, growth gap, congestion) with each KPI's value and percentile, presented as an **indicator, not a passenger count**.
-- **The why, from data:** the busiest routes with the highest load factors, the growth gap (passengers vs seats), and the congestion KPIs.
+- If seats grew faster than passengers, the result says so, because the growth gap then does not point to unmet demand. SFO in 2025 is such a case.
+- **The why, from data:** the 10 busiest routes, fullest first, the growth gap (passengers vs seats), and the congestion KPIs.
 - **The why, from context:** known facts not in our data (for example SFO's closely spaced parallel runways losing capacity in fog) are labelled as outside context.
 
 ## 5. What the score does not cover
