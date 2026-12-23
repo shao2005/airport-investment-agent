@@ -1,6 +1,6 @@
 # Scoring design
 
-Status: **draft, waiting on Shai's choices**. Each decision below lists the options and a recommendation. Once Shai picks, the chosen option is marked **[DECIDED: D-0xx]** and logged in [DECISIONS.md](DECISIONS.md).
+Status: **decided**. Each decision below lists the options considered, the recommendation, and what Shai chose (D-009 to D-014 in [DECISIONS.md](DECISIONS.md)).
 
 This page turns the definitions in [SPEC.md](SPEC.md) sections 4 and 5 into exact formulas. It covers the **expansion score** (Q1 and its follow-ups) and the three single metrics: **congestion** (Q2), **long haul share** (Q3) and **demand pressure** (Q4). Everything here is deterministic code: same data in, same numbers out. The LLM never computes a score; it only calls the scoring tools and explains their output.
 
@@ -25,33 +25,33 @@ Notes:
 - T-100 does not count general aviation or military flights, so flights per runway understates load at mixed-use airports. Stated as a limit.
 - **Delays** combines two delay measures into one, so that delays, which also come from weather and airlines (D-003), carry no more weight than taxi-out or runway use.
 
-## 2. Decisions for Shai
+## 2. Decisions
 
-### S-1. Which airports get scored (the universe)
+### D-009. Which airports get scored (the universe)
 - **A. Every airport with at least 10,000 departing passengers in 2025.** That is the FAA's line for a "primary" commercial airport (about 380 airports). Airports under the FAA's small hub size (0.05% of US passengers, about 500k) get a "low confidence" label, because one route opening or closing swings their numbers.
 - **B. Hubs only** (about 140 large, medium and small hubs). Cleaner numbers, but a New England question would silently drop places like Bangor or Lebanon.
 - **C. No threshold.** Includes airports with a handful of flights, where every percentage is noise.
-- **Recommendation: A.** Answers questions about any commercial airport, and the label carries the uncertainty instead of hiding the airport.
+- **Chosen: [DECIDED: D-009] A.** Answers questions about any commercial airport, and the label carries the uncertainty instead of hiding the airport.
 
-### S-2. How KPIs are put on one scale (normalization)
+### D-010. How KPIs are put on one scale (normalization)
 KPIs come in different units (minutes, %, passengers), so each must be turned into 0 to 100 before they can be added.
 - **A. Percentile rank across all scored US airports.** "BOS taxi-out is higher than 88% of US airports" becomes 88. Robust to outliers (ATL's size doesn't squash everyone else), and easy for an analyst to read. Downside: it shows order, not distance, so two airports a minute apart in taxi-out can be several points apart.
 - **B. Min-max scaling** (0 = lowest airport, 100 = highest). Keeps distances, but one extreme airport compresses all the others into a narrow band.
 - **C. Z-scores.** Statistically neat, but "1.3 standard deviations" means little to an analyst, and skewed KPIs like size still need a log first.
 - **Also: national or local comparison?** Percentiles are always computed against **all US airports**, not only the airports in the question. That way BOS has the same score whether the analyst asks about New England or the whole country, and a "top of New England" airport can still be shown as only average nationally.
-- **Recommendation: A, national.** This also handles the issue in DATA.md section 3 that load factor is high almost everywhere: it is ranked relative to other airports, not against a fixed 85% bar.
+- **Chosen: [DECIDED: D-010] A, national.** This also handles the issue in DATA.md section 3 that load factor is high almost everywhere: it is ranked relative to other airports, not against a fixed 85% bar.
 
-### S-3. Where congestion sits in the score
+### D-011. Where congestion sits in the score
 D-005 defines demand pressure from load factor and growth gap; SPEC section 5 option 1 also lists congestion.
 - **A. Congestion is part of demand pressure.** Load factor and growth gap say flights are full and demand is growing; congestion says the airport itself is running out of room. A terminal or capacity project pays off where both are true.
 - **B. Congestion is a third pillar** next to demand pressure and size + growth. Easier to switch off in a follow-up ("ignore delays"), but it changes D-006's 60/40 split into three parts.
 - **C. Leave congestion out of the score** and show it only as context. Then the score never looks at the airport's own capacity, which is the thing a renovation fixes.
-- **Recommendation: A.** Keeps D-006 as decided. "Ignore delays" still works as a follow-up by setting the congestion weight to 0 (section 3).
+- **Chosen: [DECIDED: D-011] A.** Keeps D-006 as decided. "Ignore delays" still works as a follow-up by setting the congestion weight to 0 (section 3).
 
-### S-4. Exact weights
+### D-012. Exact weights
 D-006 set about 60% demand pressure and 40% size + growth.
 
-| Component | A. Equal inside each pillar (recommended) | B. Load factor led | C. Size led |
+| Component | A. Equal inside each pillar (chosen) | B. Load factor led | C. Size led |
 |---|---|---|---|
 | Load factor | 20 | 30 | 20 |
 | Growth gap | 20 | 15 | 20 |
@@ -62,25 +62,25 @@ D-006 set about 60% demand pressure and 40% size + growth.
 | **Size + growth total** | **40** | **40** | **40** |
 
 - Inside size + growth, size gets more weight than growth in every option, because one year of growth is noisy (a single new route can add 20% at a small airport), while size is the revenue base that fees and retail scale with.
-- **Recommendation: A.** Equal weights are the easiest to explain and defend; there is no data to calibrate against (we have no list of "renovations that paid off"), so any finer split would be a guess dressed up as precision. The analyst can change weights in a follow-up.
+- **Chosen: [DECIDED: D-012] A.** Equal weights are the easiest to explain and defend; there is no data to calibrate against (we have no list of "renovations that paid off"), so any finer split would be a guess dressed up as precision. The analyst can change weights in a follow-up.
 
-### S-5. Missing data
+### D-013. Missing data
 Some airports lack some KPIs: On-Time covers only the large US carriers, so a small airport served by regional or foreign carriers may have no taxi-out or delay data, and a few airports have no runway match.
 - **A. Reweight and flag.** Drop the missing KPI and spread its weight over the other KPIs in the same pillar. Every answer names which KPIs were missing. If more than 25 of the 100 points are missing, the airport is shown as "not enough data" and not ranked.
 - **B. Fill with the national median.** Keeps every airport in the ranking, but quietly invents a middle value.
 - **C. Drop the airport.** Simple, but an airport could vanish from a New England list without the analyst knowing why.
 - **Minimum sample:** On-Time KPIs only count if the airport has at least 365 departures in the year (about one a day); otherwise they are treated as missing.
-- **Recommendation: A.** Never invents a number (SPEC section 6) and always says what is missing.
+- **Chosen: [DECIDED: D-013] A.** Never invents a number (SPEC section 6) and always says what is missing.
 
-### S-6. Showing how stable a rank is
+### D-014. Showing how stable a rank is
 The 60/40 split is a judgement call, so a rank that only holds at exactly 60/40 should be flagged.
 - **A. Sensitivity check on every ranking.** Re-run the ranking at 50/50 and 70/30. If an airport's rank moves by more than 3 places, it gets a "rank sensitive to weights" note.
 - **B. No check.** Simpler output.
-- **Recommendation: A.** Cheap to compute, and it is a concrete way to "state uncertainty", which the assignment asks for.
+- **Chosen: [DECIDED: D-014] A.** Cheap to compute, and it is a concrete way to "state uncertainty", which the assignment asks for.
 
 ## 3. The expansion score (Q1)
 
-With the recommendations above:
+With the decisions above:
 
 ```
 score = Σ weight_k × percentile_k          (0 to 100, one decimal)

@@ -8,6 +8,7 @@ A chat agent that helps airport investment analysts find US airports where termi
 - [Spec](docs/SPEC.md): problem, user, definitions, scope, open questions.
 - [Decision log](docs/DECISIONS.md): every design decision and why.
 - [Data sources](docs/DATA.md): which public data feeds each metric, and why.
+- [Scoring](docs/SCORING.md): KPIs, formulas, weights and missing-data rules for the expansion score and each metric.
 
 ## Plan
 1. Spec
