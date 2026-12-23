@@ -143,7 +143,8 @@ def test_saved_snapshot_reads_back_and_callers_cannot_change_it(tmp_path, monkey
     fetch.save(small_snapshot(), 2025, [], tmp_path)
     monkeypatch.setattr(snapshot, "DATA_DIR", tmp_path)
     snapshot._table.cache_clear()
-    snapshot.load_airports().loc[:, "code"] = "changed"
+    mine = snapshot.load_airports()
+    mine["code"] = "changed"
     assert "LAX" in set(snapshot.load_airports()["code"])
     assert snapshot.load_manifest()["rows"]["routes"] == 10
     snapshot._table.cache_clear()
