@@ -171,6 +171,9 @@ def test_confidence_labels():
     k.loc["A3", ["taxi_out_min", "delayed_share", "avg_delay_min"]] = None
     c = rank_airports(k)["confidence"]
     assert (c["A0"], c["A1"], c["A2"], c["A3"]) == ("high", "medium", "medium", "low")
+    k.loc["A1", "passengers"] = 499_999  # small, and one KPI missing
+    assert rank_airports(k).loc["A1", "confidence"] == "low"
+    k.loc["A1", "passengers"] = 500_000
     # A KPI the analyst switched off is not missing.
     assert rank_airports(k, weights={"flights_per_runway": 0}).loc["A1", "confidence"] == "high"
 

@@ -29,7 +29,7 @@ Notes:
 ## 2. Decisions
 
 ### D-009. Which airports get scored (the universe)
-- **A. Every airport with at least 10,000 departing passengers in 2025.** That is the FAA's line for a "primary" commercial airport (about 380 airports). Airports under the FAA's small hub size (0.05% of US passengers, about 500k) get a "low confidence" label, because one route opening or closing swings their numbers.
+- **A. Every airport with at least 10,000 departing passengers in 2025.** That is the FAA's line for a "primary" commercial airport (about 380 airports). Airports under the FAA's small hub size (0.05% of US passengers, about 500k) get a lower confidence label (exact rule in section 3, D-024), because one route opening or closing swings their numbers.
 - **B. Hubs only** (about 140 large, medium and small hubs). Cleaner numbers, but a New England question would silently drop places like Bangor or Lebanon.
 - **C. No threshold.** Includes airports with a handful of flights, where every percentage is noise.
 - **Chosen: [DECIDED: D-009] A.** Answers questions about any commercial airport, and the label carries the uncertainty instead of hiding the airport.
@@ -91,7 +91,7 @@ percentile_k = percentile rank of KPI k among all scored US airports that have i
 
 - **Ranking:** filter to the airports in the question (for example CT, MA, ME, NH, RI, VT), sort by score. Ties go to the larger airport, then alphabetical by code, so the order is always the same.
 - **Growth from a small base:** an airport that had under 10,000 passengers in 2024 is scored as usual but marked, because its growth is mostly one new route (Carlsbad went from about 1,900 to 40,000). With no 2024 passengers at all, both growth KPIs are missing.
-- **Confidence label:** *high* (all KPIs present, small hub or bigger), *medium* (one KPI missing or under 500k passengers), *low* (more than one KPI missing). Labels are shown next to every score.
+- **Confidence label:** *high* (all KPIs present, small hub or bigger), *medium* (one KPI missing, or under 500k passengers with all KPIs present), *low* (more than one KPI missing, or under 500k passengers with any KPI missing) (D-024). Labels are shown next to every score.
 - **Explanation:** the tool returns each KPI's raw value, percentile and points, so the agent can say "BOS ranks first mainly on congestion (taxi-out in the top 10% nationally) and size".
 - **Follow-ups that change the score:** the analyst can set any weight, including 0 ("ignore delays" sets *delays* to 0). Weights are re-scaled to sum to 100, and the answer shows the weights used next to the default.
 

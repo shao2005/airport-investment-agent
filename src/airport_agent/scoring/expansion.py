@@ -85,9 +85,11 @@ def _with_split(weights: dict[str, float], demand_share: float) -> dict[str, flo
 
 
 def _confidence(missing: int, passengers: int) -> str:
-    if missing > 1:
+    """D-024: a small airport is medium at best, and low once any data is missing."""
+    small = passengers < SMALL_HUB_PASSENGERS
+    if missing > 1 or (small and missing):
         return "low"
-    if missing == 1 or passengers < SMALL_HUB_PASSENGERS:
+    if missing or small:
         return "medium"
     return "high"
 
