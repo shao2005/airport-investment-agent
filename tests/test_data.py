@@ -73,27 +73,34 @@ def ourairports(tmp_path):
         "TJSJ,large_airport,San Juan,18.4,-66,PR,PR-U-A,San Juan,SJU,SJU\n"
         "KNOR,small_airport,No Runway Rows,40,-90,US,US-IL,Nowhere,,NRR\n"
         "KOLD,closed,Old,40,-90,US,US-IL,Nowhere,OLD,OLD\n"
+        "KPBI,large_airport,Renamed,26.7,-80.1,US,US-FL,West Palm Beach,DJT,DJT\n"
         "EGLL,large_airport,Heathrow,51,0,GB,GB-ENG,London,LHR,\n"
     )
     runways.write_text(
         "airport_ident,length_ft,surface,closed\n"
         "KBOS,10000,ASPH-G,0\nKBOS,7000,Concrete,0\n"
         "KBOS,2500,ASP,0\nKBOS,9000,ASP,1\nKBOS,9000,TURF,0\nKBOS,9000,,0\n"
-        "TJSJ,3000,ASP,0\n"
+        "TJSJ,3000,ASP,0\nKPBI,10000,PER,0\n"
     )
     return transform.build_airports(airports, runways).set_index("code")
 
 
 def test_airports_are_open_us_airports_and_iata_wins_a_code_clash(ourairports):
-    assert set(ourairports.index) == {"BOS", "SJU", "NRR"}
+    assert set(ourairports.index) == {"BOS", "SJU", "NRR", "PBI"}
     assert ourairports.loc["BOS", "name"] == "Logan"
-    assert ourairports["state"].to_dict() == {"BOS": "MA", "SJU": "PR", "NRR": "IL"}
+    assert ourairports["state"].to_dict() == {"BOS": "MA", "SJU": "PR", "NRR": "IL", "PBI": "FL"}
 
 
 def test_open_runways_are_paved_long_and_not_closed(ourairports):
     assert ourairports.loc["BOS", "open_runways"] == 2
     assert ourairports.loc["SJU", "open_runways"] == 0
+    assert ourairports.loc["PBI", "open_runways"] == 1  # "PER" means a permanent surface
     assert pd.isna(ourairports.loc["NRR", "open_runways"])
+
+
+def test_a_renamed_airport_keeps_the_code_bts_uses(ourairports):
+    assert ourairports.loc["PBI", "name"] == "Renamed"
+    assert "DJT" not in ourairports.index
 
 
 def test_t100_form_ticks_only_our_fields_and_keeps_hidden_state():

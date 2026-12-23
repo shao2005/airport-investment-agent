@@ -1,0 +1,19 @@
+{
+  "built_at": "2026-12-23T16:52:38+00:00",
+  "analysis_year": 2025,
+  "growth_base_year": 2024,
+  "sources": {
+    "airports": "OurAirports airports.csv and runways.csv",
+    "routes": "BTS T-100 Segment (All Carriers)",
+    "ontime": "BTS On-Time Performance, Reporting Carrier (domestic flights of large US airlines)"
+  },
+  "rows": {
+    "airports": 21443,
+    "routes": 105914,
+    "ontime": 352
+  },
+  "warnings": [
+    "2 routes report more passengers than seats",
+    "airports without an open paved runway of 4,000+ ft: ['BID', 'CPX', 'FRD', 'LKE']"
+  ]
+}
