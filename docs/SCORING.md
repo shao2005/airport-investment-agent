@@ -106,7 +106,7 @@ Illustration only, made-up numbers: an airport at the 90th percentile for load f
 share = departures performed with distance > 3,000 miles / all departures performed
 ```
 - From T-100 All Carriers, departing from the airport, CY2025. Distance is T-100's own `DISTANCE` field (great-circle statute miles between the two airports), so no distance code is needed.
-- Reported three ways: passenger flights (service classes F and L), cargo flights (G and P), and all flights. The headline depends on the examiners' answer about cargo; until then, all three are shown.
+- Headline: the share across **all departing flights**, with passenger flights (service classes F and L) and cargo flights (G and P) shown separately right below (Shai's choice; the examiners left it to us, see D-004).
 - Also shows the main long haul destinations, so the number can be checked by eye.
 
 ### Demand pressure and unmet demand (Q4, D-005)
