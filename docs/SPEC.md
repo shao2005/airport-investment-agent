@@ -40,7 +40,7 @@ How close the airport runs to its limit.
 - **A. Distance threshold** on great-circle distance, for example over 3,000 miles. Simple and deterministic.
 - **B. Flight time threshold**, for example over 6 hours. Closer to how airlines talk, but needs schedule times.
 - **Also decide:** do we count by flights, seats or passengers? And do cargo flights count? This matters a lot for Anchorage, which is one of the busiest cargo airports in the world, so most of its long haul flights are freighters to Asia.
-- **Chosen: A, counted by departing flights, passenger and cargo shown separately**, with the threshold stated in every answer. The examiners left passenger vs cargo to us (section 9).
+- **Chosen: A, counted by departing flights. The headline is the share of all flights, with the passenger and cargo split right below it**, with the threshold stated in every answer. The examiners left passenger vs cargo to us (section 9).
 
 ### 4.3 Unmet demand **[DECIDED: D-005]**
 There is no public number for demand that was not served, so this is always an estimate from proxies:
