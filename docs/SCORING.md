@@ -75,7 +75,7 @@ Some airports lack some KPIs: On-Time covers only the large US carriers, so a sm
 
 ### D-014. Showing how stable a rank is
 The 60/40 split is a judgement call, so a rank that only holds at exactly 60/40 should be flagged.
-- **A. Sensitivity check on every ranking.** Re-run the ranking at 50/50 and 70/30. If an airport's rank moves by more than 3 places, it gets a "rank sensitive to weights" note.
+- **A. Sensitivity check on every ranking.** Re-run the ranking at 50/50 and 70/30. If an airport's rank moves by more than 3 places, or by more than 5% of the list when that is more (20 places in a national ranking, D-025), it gets a "rank sensitive to weights" note.
 - **B. No check.** Simpler output.
 - **Chosen: [DECIDED: D-014] A.** Cheap to compute, and it is a concrete way to "state uncertainty", which the assignment asks for.
 

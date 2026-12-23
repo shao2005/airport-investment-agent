@@ -27,7 +27,8 @@ PILLARS = {
 MAX_MISSING_POINTS = 25  # D-013
 SMALL_HUB_PASSENGERS = 500_000  # D-009
 STABILITY_SPLITS = (50, 70)  # demand pressure's share in the two re-runs, D-014
-STABILITY_PLACES = 3
+STABILITY_PLACES = 3  # a bigger move than this is flagged...
+STABILITY_LIST_SHARE = 0.05  # ...or than 5% of the list, if that is more places (D-025)
 
 
 def resolve_weights(changes: dict[str, float] | None = None) -> dict[str, float]:
@@ -128,6 +129,7 @@ def rank_airports(
     out["rank"] = _ranks(out["score"], out["passengers"])
 
     out["weight_sensitive"] = False
+    allowed_move = max(STABILITY_PLACES, round(STABILITY_LIST_SHARE * out["rank"].count()))
     for split in STABILITY_SPLITS:
         column = f"rank_{split}_{100 - split}"
         out[column] = pd.Series(pd.NA, index=out.index, dtype="Int64")
@@ -135,6 +137,6 @@ def rank_airports(
             # Same airports as the main ranking, so only the weights differ.
             rescored = _score(kpi_points(pct, other)).loc[codes].where(out["score"].notna())
             out[column] = _ranks(rescored, out["passengers"])
-            moved = (out[column] - out["rank"]).abs() > STABILITY_PLACES
+            moved = (out[column] - out["rank"]).abs() > allowed_move
             out["weight_sensitive"] |= moved.fillna(False).astype(bool)
     return out.sort_values(["rank", "passengers"], ascending=[True, False], na_position="last")

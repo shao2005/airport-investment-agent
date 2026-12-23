@@ -190,6 +190,16 @@ def test_an_airport_whose_rank_depends_on_the_split_is_flagged():
     assert not r.loc["A39", "weight_sensitive"]
 
 
+def test_a_long_list_allows_moves_of_up_to_5_percent():
+    k = kpi_table(200)
+    for column in ("passengers", "passenger_growth"):  # size + growth now disagrees with demand
+        k[column] = k[column].sample(frac=1, random_state=1).to_list()
+    r = rank_airports(k)
+    moves = pd.concat([(r[c] - r["rank"]).abs() for c in ("rank_50_50", "rank_70_30")], axis=1).max(axis=1)
+    assert ((moves > 3) & (moves <= 10)).any() and (moves > 10).any()
+    assert (r["weight_sensitive"] == (moves > 10)).all()
+
+
 def test_no_split_check_when_one_pillar_is_switched_off():
     r = rank_airports(kpi_table(), weights=dict.fromkeys(PILLARS["size_growth"], 0))
     assert r["rank"].notna().all() and r["rank_50_50"].isna().all() and not r["weight_sensitive"].any()
