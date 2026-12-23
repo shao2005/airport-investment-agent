@@ -16,7 +16,7 @@ Needs Python 3.12 and [uv](https://docs.astral.sh/uv/).
 
 ```
 uv sync
-uv run pytest               # loader tests, no network needed
+uv run pytest               # loader and scoring tests, no network needed
 uv run airport-fetch-data   # download the public files and rebuild data/
 ```
 
@@ -25,7 +25,7 @@ uv run airport-fetch-data   # download the public files and rebuild data/
 2. Data sources
 3. Scoring design
 4. Architecture
-5. Build: data loaders, scoring + tests, agent tools, chat UI, voice (bonus) ← next
+5. Build: data loaders, scoring + tests, agent tools ← next, chat UI, voice (bonus)
 6. Evaluation
 7. Design doc and delivery
 8. Optional: hosted demo, so reviewers can try it from a link
